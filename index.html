@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaat Street — Fresh Paani Puri Express</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Leaflet.js CSS & JS for Interactive GPS Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- QRCode.js CDN for Dynamic Scannable UPI QR Codes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFBF2;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar hiding for horizontal flavor & gallery strips */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Pulse animation for live GPS rider marker */
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(1.75); opacity: 0; }
+            100% { transform: scale(1.75); opacity: 0; }
+        }
+        .rider-pulse {
+            animation: pulseRing 1.8s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        /* Smooth fade-in for lightbox and modals */
+        @keyframes fadeScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-scale {
+            animation: fadeScale 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-900 pb-24 md:pb-10">
+
+    <!-- ==================== STICKY TOP HYGIENE & FREE DELIVERY BAR ==================== -->
+    <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white text-[11px] sm:text-xs font-semibold py-2 px-3 text-center tracking-wide shadow-xs">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span><i class="fa-solid fa-droplet text-emerald-300 mr-1"></i>100% RO+UV Mineral Water</span>
+            <span class="opacity-50">•</span>
+            <span><i class="fa-solid fa-box-open text-amber-300 mr-1"></i>Puris Packed Separately to Stay Extra Crunchy</span>
+            <span class="opacity-50">•</span>
+            <span class="text-amber-200 font-extrabold"><i class="fa-solid fa-motorcycle mr-1"></i>Free Delivery above ₹199</span>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN STICKY NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <a href="#top" onclick="showStorefrontView()" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform">
+                    🟢
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 block leading-none">
+                        Chaat <span class="text-emerald-600">Street</span>
+                    </span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 block mt-0.5">
+                        Fresh Paani Puri Express
+                    </span>
+                </div>
+            </a>
+
+            <!-- Quick Desktop Anchor Links -->
+            <nav class="hidden lg:flex items-center gap-6 text-xs font-extrabold text-slate-600">
+                <a href="#flavorsSection" onclick="showStorefrontView()" class="hover:text-emerald-600 transition-colors">7 Water Flavours</a>
+                <a href="#menuSection" onclick="showStorefrontView()" class="hover:text-emerald-600 transition-colors">Customize & Order</a>
+                <a href="#photoGallerySection" onclick="showStorefrontView()" class="hover:text-emerald-600 transition-colors">Live Photo Gallery</a>
+            </nav>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Active Order Tracker Button (Revealed after placing an order) -->
+                <button id="navTrackBtn" type="button" onclick="showTrackingView()"
+                        class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold border border-amber-300 transition-all animate-pulse">
+                    <i class="fa-solid fa-location-crosshairs text-amber-700"></i>
+                    <span>Track Live GPS</span>
+                </button>
+
+                <!-- Direct WhatsApp Support -->
+                <a href="https://wa.me/916299542165?text=Hi%20Chaat%20Street!%20I%20would%20like%20to%20order%20fresh%20Paani%20Puri."
+                   target="_blank" rel="noopener noreferrer"
+                   class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition-colors">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>6299542165</span>
+                </a>
+
+                <!-- Cart Drawer Trigger -->
+                <button type="button" onclick="toggleCartDrawer(true)"
+                        class="relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-md transition-all active:scale-95">
+                    <i class="fa-solid fa-bag-shopping text-amber-400"></i>
+                    <span class="hidden sm:inline">My Cart</span>
+                    <span id="navCartCount" class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== STOREFRONT VIEW ==================== -->
+    <main id="storefrontView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-10">
+
+        <!-- 1. HERO SECTION + 4-PHOTO INTERACTIVE CAROUSEL -->
+        <section id="top" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <!-- Left Hero Copy & Quick Stats -->
+            <div class="lg:col-span-6 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Freshly Prepared On-Order • Delivered in 15–20 Mins</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+                    Crispy Golgappas, <span class="text-emerald-600">Chilled Flavoured Waters</span> & Creamy Dahi Puri!
+                </h1>
+
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Pick your favorite crunch—<strong>Regular Paani Puri</strong>, <strong>Sukha Masala Puri</strong>, or <strong>Creamy Dahi Paani Puri</strong>—paired with <strong>7 chilled RO-mineral water flavours</strong>. Pay via Full UPI QR, 50% Half-Pay QR, or COD and track your rider live on GPS!
+                </p>
+
+                <!-- Quick Action CTA Row -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="#menuSection"
+                       class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center gap-2 transition-all active:scale-95">
+                        <span>Customize & Order Now</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+                    <button type="button" onclick="openLightbox(0)"
+                            class="px-5 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-800 font-extrabold text-sm border border-amber-200 shadow-xs flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-camera text-amber-600"></i>
+                        <span>View Food Photos</span>
+                    </button>
+                </div>
+
+                <!-- Trust Badges -->
+                <div class="grid grid-cols-3 gap-2.5 pt-2">
+                    <div class="p-3 rounded-2xl bg-white border border-amber-100 shadow-xs text-center">
+                        <p class="text-base sm:text-lg font-black text-emerald-600">100% RO</p>
+                        <p class="text-[11px] font-bold text-slate-500">Hygienic Chilled Paani</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white border border-amber-100 shadow-xs text-center">
+                        <p class="text-base sm:text-lg font-black text-amber-600">4.9 ★</p>
+                        <p class="text-[11px] font-bold text-slate-500">2,400+ Happy Foodies</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white border border-amber-100 shadow-xs text-center">
+                        <p class="text-base sm:text-lg font-black text-orange-600">Live GPS</p>
+                        <p class="text-[11px] font-bold text-slate-500">Doorstep Tracking</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 4-Photo Interactive Hero Showcase Carousel -->
+            <div class="lg:col-span-6">
+                <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-xl border border-amber-200/80 relative">
+                    <!-- Main Carousel Viewport -->
+                    <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-amber-100 group">
+                        <img id="heroMainImg"
+                             src=""
+                             alt="Fresh Crispy Paani Puri"
+                             onclick="openLightbox(heroSlideIndex)"
+                             class="w-full h-full object-cover cursor-zoom-in transition-all duration-500 group-hover:scale-105">
+
+                        <!-- Top Floating Tag -->
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                            <span id="heroSlideBadge" class="px-3 py-1 rounded-full bg-emerald-600/95 text-white text-xs font-extrabold shadow-md">
+                                Bestseller Platter
+                            </span>
+                            <button type="button" onclick="openLightbox(heroSlideIndex)"
+                                    class="pointer-events-auto w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center text-xs backdrop-blur-xs transition-colors"
+                                    title="Zoom Photo">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+
+                        <!-- Prev / Next Carousel Buttons -->
+                        <button type="button" onclick="changeHeroSlide(-1)"
+                                aria-label="Previous Photo"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all active:scale-90">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" onclick="changeHeroSlide(1)"
+                                aria-label="Next Photo"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all active:scale-90">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <!-- Bottom Caption Overlay -->
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent p-4 text-white">
+                            <p id="heroSlideTitle" class="font-extrabold text-base sm:text-lg leading-tight"></p>
+                            <p id="heroSlideSub" class="text-xs text-amber-200 mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <!-- 4-Photo Thumbnail Switcher -->
+                    <div id="heroThumbnails" class="grid grid-cols-4 gap-2.5 mt-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. VISUAL 7 SIGNATURE CHILLED WATER FLAVOURS TASTE GUIDE -->
+        <section id="flavorsSection" class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-amber-200/80 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Chilled at 4°C • Freshly Ground Spices</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">7 Signature Chilled Water Flavours</h2>
+                </div>
+                <p class="text-xs text-slate-500 font-medium">Select any flavour when customizing your Paani Puri or Tasting Platter!</p>
+            </div>
+
+            <div id="flavorGuideGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </section>
+
+        <!-- 3. INTERACTIVE MENU WITH CATEGORY FILTER TABS -->
+        <section id="menuSection" class="space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Made Fresh To Order</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Customize Your Chaat Box</h2>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Menu Cards Grid -->
+            <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- 4. DEDICATED 8-PHOTO 'FRESH FROM OUR COUNTER' GALLERY -->
+        <section id="photoGallerySection" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50/60 rounded-3xl p-5 sm:p-7 border border-amber-200 shadow-md space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600"><i class="fa-solid fa-camera-retro mr-1"></i>Real Street Chaat Cravings</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Fresh From Our Counter — Paani Puri Photo Gallery</h2>
+                </div>
+                <p class="text-xs text-slate-600 font-semibold">Tap any photo to zoom in or click <strong>Order Similar</strong>!</p>
+            </div>
+
+            <div id="photoGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- ==================== LIVE POST-ORDER GPS DELIVERY TRACKER VIEW ==================== -->
+    <section id="trackingView" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        <!-- Top Back & Order Header -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+                    <span>LIVE GPS ORDER TRACKING</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Order <span id="trackOrderId" class="text-emerald-600">#PP-0000</span></h2>
+                <p class="text-xs text-slate-500 mt-0.5">Sent to Chaat Street Kitchen WhatsApp (<strong>6299542165</strong>)</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="advanceDeliveryStage()"
+                        class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold border border-amber-300 transition-colors">
+                    <i class="fa-solid fa-forward-step mr-1"></i>Advance Stage (Demo)
+                </button>
+                <button type="button" onclick="showStorefrontView()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition-colors">
+                    <i class="fa-solid fa-plus mr-1"></i>Order More
+                </button>
+            </div>
+        </div>
+
+        <!-- 4-Stage Delivery Progress Bar -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-amber-200">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="trackingStagesGrid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Live Map + ETA & Order Details Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Live Leaflet GPS Map -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-4 shadow-md border border-emerald-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-motorcycle text-emerald-600"></i>
+                            <span id="trackStatusHeadline">Preparing your crispy puris & chilled paani...</span>
+                        </p>
+                        <p id="trackEtaText" class="text-xs text-emerald-700 font-bold mt-0.5">Estimated Arrival: 16 mins (2.4 km away)</p>
+                    </div>
+                    <button type="button" id="toggleLiveGpsBtn" onclick="toggleCustomerLiveGps()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition-colors">
+                        <i class="fa-solid fa-satellite-dish mr-1"></i>Track My Live GPS: OFF
+                    </button>
+                </div>
+
+                <div id="trackingMap" class="w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100"></div>
+            </div>
+
+            <!-- Order Summary & WhatsApp Re-send Card -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-md border border-amber-200 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                    <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-2">Delivery & Payment Summary</h3>
+                    <div id="trackCustomerInfo" class="text-xs text-slate-600 space-y-1 bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/70"></div>
+                    <div id="trackItemsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between text-sm font-black text-slate-900">
+                        <span>Grand Total</span>
+                        <span id="trackGrandTotal" class="text-lg text-emerald-700">₹0</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <a id="resendWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>Resend on WhatsApp</span>
+                        </a>
+                        <button type="button" onclick="copyOrderSummary()"
+                                class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy Summary</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== STICKY MOBILE BOTTOM CART BAR ==================== -->
+    <div id="mobileCartBar" class="hidden fixed bottom-3 inset-x-3 z-30 md:hidden">
+        <button type="button" onclick="toggleCartDrawer(true)"
+                class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 text-white shadow-2xl border border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span id="mobileCartCount" class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white text-xs font-black">0</span>
+                <div class="text-left">
+                    <p class="text-xs font-extrabold">View Your Chaat Cart</p>
+                    <p id="mobileFreeDelHint" class="text-[10px] text-amber-300 font-semibold">Add ₹199 for FREE delivery</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 font-black text-sm text-emerald-400">
+                <span id="mobileCartTotal">₹0</span>
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+            </div>
+        </button>
+    </div>
+
+    <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+    <div id="cartDrawerBackdrop" onclick="toggleCartDrawer(false)" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div>
+    <aside id="cartDrawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-amber-100 flex items-center justify-between bg-amber-50/60">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-lg leading-none">Your Chaat Cart</h3>
+                    <p class="text-[11px] text-slate-500 font-semibold mt-0.5">Freshly packed with separate crispy puris</p>
+                </div>
+            </div>
+            <button type="button" onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Free Delivery Progress Bar -->
+        <div class="px-5 py-3 bg-emerald-50/90 border-b border-emerald-100 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+                <span id="freeDeliveryMessage" class="text-emerald-800">Add ₹199 more for FREE Delivery!</span>
+                <span id="freeDeliveryPercent" class="text-emerald-700">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-emerald-200/70 overflow-hidden">
+                <div id="freeDeliveryBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <!-- Cart Footer Summary & Checkout Button -->
+        <div id="cartDrawerFooter" class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+            <div class="space-y-1.5 text-xs font-semibold text-slate-600">
+                <div class="flex justify-between">
+                    <span>Item Subtotal</span>
+                    <span id="cartSubtotalText" class="font-bold text-slate-900">₹0</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Express Delivery Fee</span>
+                    <span id="cartDeliveryText" class="font-bold text-slate-900">₹25</span>
+                </div>
+                <div class="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">
+                    <span>Grand Total</span>
+                    <span id="cartGrandTotalText" class="text-emerald-700">₹0</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="openCheckoutModal()"
+                    class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all active:scale-95">
+                <span>Proceed to GPS & Payment</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== CHECKOUT MODAL (GPS + FULL/HALF/COD UPI QR + WHATSAPP) ==================== -->
+    <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-start justify-center">
+        <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-amber-200 overflow-hidden my-auto animate-fade-scale">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-lg">Express Checkout & Live GPS</h3>
+                    <p class="text-xs text-emerald-100">Confirm address, choose UPI QR / COD, and send to WhatsApp</p>
+                </div>
+                <button type="button" onclick="closeCheckoutModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handlePlaceOrder(event)" class="p-5 sm:p-6 space-y-5">
+                <!-- Validation Alert Box -->
+                <div id="checkoutError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
+                <!-- Customer Details (Auto-saved in localStorage) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-check text-emerald-600"></i> Customer Details
+                        </h4>
+                        <span class="text-[11px] font-semibold text-slate-400">Auto-saved for faster reorders</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Your Full Name *</label>
+                            <input type="text" id="custName" required placeholder="e.g., Rahul Sharma"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile / WhatsApp Number *</label>
+                            <input type="tel" id="custPhone" required placeholder="e.g., 9876543210"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Complete Delivery Address & Landmark *</label>
+                        <input type="text" id="custAddress" required placeholder="House/Flat No., Society, Street, Near Landmark"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Cooking / Spice Instructions (Optional)</label>
+                        <input type="text" id="custNotes" placeholder="e.g., Extra boondi in paani, ring doorbell softly"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs">
+                    </div>
+                </div>
+
+                <!-- Interactive GPS Pinning Box -->
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-rose-600"></i> Pin Delivery GPS Location
+                            </h4>
+                            <p id="gpsCoordsText" class="text-[11px] font-semibold text-slate-600 mt-0.5">
+                                Tap "Detect My Current GPS" or drag pin on map
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="detectGpsBtn" onclick="detectCurrentGps()"
+                                    class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-crosshairs"></i>
+                                <span>Detect My Current GPS</span>
+                            </button>
+                            <button type="button" onclick="useDemoLocation()"
+                                    class="px-2.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold transition-colors">
+                                Demo Pin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mini Leaflet Map -->
+                    <div id="checkoutMap" class="w-full h-44 rounded-xl overflow-hidden border border-amber-200 bg-slate-100"></div>
+                </div>
+
+                <!-- Payment Method Selector (Full UPI QR, Half UPI QR, COD) -->
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wallet text-emerald-600"></i> Select Payment Method
+                        </h4>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">
+                            UPI: 6299542165-3@ybl
+                        </span>
+                    </div>
+
+                    <!-- 3 Payment Mode Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <label id="payCardFull" onclick="selectPaymentMethod('FULL')"
+                               class="cursor-pointer p-3 rounded-xl border-2 border-emerald-600 bg-white shadow-xs transition-all flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-slate-900">Full Payment</span>
+                                <input type="radio" name="paymentMethod" value="FULL" checked class="accent-emerald-600">
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight">100% Pay Now via UPI QR</p>
+                            <p id="payFullBadge" class="text-xs font-black text-emerald-700 mt-1.5">Pay ₹0</p>
+                        </label>
+
+                        <label id="payCardHalf" onclick="selectPaymentMethod('HALF')"
+                               class="cursor-pointer p-3 rounded-xl border-2 border-slate-200 bg-white/80 hover:border-emerald-300 transition-all flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-slate-900">Half Payment</span>
+                                <input type="radio" name="paymentMethod" value="HALF" class="accent-emerald-600">
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight">50% UPI Now + 50% COD</p>
+                            <p id="payHalfBadge" class="text-xs font-black text-amber-700 mt-1.5">Pay ₹0 Now</p>
+                        </label>
+
+                        <label id="payCardCod" onclick="selectPaymentMethod('COD')"
+                               class="cursor-pointer p-3 rounded-xl border-2 border-slate-200 bg-white/80 hover:border-emerald-300 transition-all flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-slate-900">Cash on Delivery</span>
+                                <input type="radio" name="paymentMethod" value="COD" class="accent-emerald-600">
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-tight">Pay 100% Cash at Doorstep</p>
+                            <p id="payCodBadge" class="text-xs font-black text-slate-700 mt-1.5">₹0 on Delivery</p>
+                        </label>
+                    </div>
+
+                    <!-- Dynamic UPI QR Payment Box -->
+                    <div id="upiQrSection" class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-xs space-y-3">
+                        <div class="flex flex-col sm:flex-row items-center gap-4">
+                            <!-- Scannable QR Container -->
+                            <div class="p-2.5 bg-white rounded-2xl border-2 border-emerald-500 shadow-sm shrink-0 flex flex-col items-center">
+                                <div id="upiQrContainer" class="w-36 h-36 flex items-center justify-center"></div>
+                                <span class="text-[10px] font-extrabold text-emerald-700 mt-1.5 tracking-wide">SCAN TO PAY VIA UPI</span>
+                            </div>
+
+                            <!-- UPI Breakdown & Actions -->
+                            <div class="flex-1 w-full space-y-2 text-center sm:text-left">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                                    <div>
+                                        <p class="text-[10px] font-bold uppercase text-amber-800">Payable Now via UPI</p>
+                                        <p id="upiPayableNowText" class="text-xl font-black text-emerald-700">₹0</p>
+                                    </div>
+                                    <div id="upiBalanceBox" class="hidden text-right">
+                                        <p class="text-[10px] font-bold uppercase text-slate-500">Remaining on Delivery</p>
+                                        <p id="upiRemainingText" class="text-sm font-extrabold text-slate-800">₹0</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                                    <div class="truncate">
+                                        <p class="text-[10px] text-slate-500 font-semibold">Merchant UPI ID</p>
+                                        <p class="text-xs font-extrabold text-slate-900 select-all">6299542165-3@ybl</p>
+                                    </div>
+                                    <button type="button" onclick="copyUpiId()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 transition-colors">
+                                        <i class="fa-regular fa-copy mr-1"></i>Copy UPI ID
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 pt-1">
+                                    <div class="flex items-center gap-1 text-[10px] font-bold text-slate-500">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100">GPay</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100">PhonePe</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100">Paytm</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100">BHIM</span>
+                                    </div>
+                                    <a id="openUpiAppBtn" href="#" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-colors">
+                                        <i class="fa-solid fa-mobile-screen-button"></i> Open UPI App
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">UPI Transaction ID / UTR (Optional — helps instant verification)</label>
+                            <input type="text" id="upiUtrInput" placeholder="e.g., 432910582910 (Enter 12-digit UTR after paying)"
+                                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs">
+                        </div>
+                    </div>
+
+                    <!-- Cash on Delivery Info Box -->
+                    <div id="codInfoSection" class="hidden bg-white rounded-2xl p-4 border border-amber-200 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-900">Cash on Delivery Selected</p>
+                            <p class="text-xs text-slate-600">Please keep <strong id="codAmountText" class="text-slate-900">₹0</strong> ready in cash or UPI when our rider arrives at your doorstep.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Total & WhatsApp Submit -->
+                <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-center sm:text-left">
+                        <p id="checkoutPaySummaryLabel" class="text-xs text-slate-500 font-semibold">Full Payment via UPI QR</p>
+                        <p id="checkoutModalTotal" class="text-2xl font-black text-slate-900">₹0</p>
+                    </div>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all active:scale-95">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>Confirm & Send Order on WhatsApp</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FULL-SCREEN PHOTO LIGHTBOX MODAL ==================== -->
+    <div id="photoLightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative w-full max-w-3xl bg-slate-900 rounded-3xl overflow-hidden border border-slate-700 shadow-2xl animate-fade-scale">
+            <!-- Top Bar -->
+            <div class="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between text-white">
+                <span id="lightboxCounter" class="text-xs font-bold text-amber-400">Photo 1 of 8</span>
+                <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Image Stage -->
+            <div class="relative bg-black flex items-center justify-center max-h-[65vh] overflow-hidden">
+                <img id="lightboxImg" src="" alt="Paani Puri Dish" class="w-full max-h-[65vh] object-contain">
+                <button type="button" onclick="stepLightbox(-1)"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" onclick="stepLightbox(1)"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Caption & Quick Order CTA -->
+            <div class="p-4 sm:p-5 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h4 id="lightboxTitle" class="font-extrabold text-base sm:text-lg text-white"></h4>
+                    <p id="lightboxDesc" class="text-xs text-slate-300 mt-0.5"></p>
+                </div>
+                <button type="button" id="lightboxOrderBtn"
+                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0 flex items-center justify-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-cart-plus"></i>
+                    <span>Order This Dish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+        <div class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow-xl border border-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">Added to cart!</span>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 pt-6 border-t border-amber-200/80 text-center text-xs text-slate-500 space-y-1">
+        <p class="font-extrabold text-slate-700">Chaat Street — Fresh Paani Puri Express</p>
+        <p>100% RO+UV Chilled Mineral Water • WhatsApp Order Desk: <strong>+91 6299542165</strong> • UPI: <strong>6299542165-3@ybl</strong></p>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // ==========================================
+        // 1. CONSTANTS & BULLETPROOF SVG DATA-URI FALLBACKS
+        // ==========================================
+        const WHATSAPP_NUMBER = '916299542165';
+        const MERCHANT_UPI_ID = '6299542165-3@ybl';
+        const MERCHANT_NAME = 'Chaat Street';
+        const FREE_DELIVERY_THRESHOLD = 199;
+        const DELIVERY_FEE = 25;
+
+        // Custom SVG data-URI illustrations so zero broken images ever appear
+        function createDishSvgDataUri(title, subtitle, accentColor, bgStart, bgEnd) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${bgStart}"/>
+                        <stop offset="100%" stop-color="${bgEnd}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="600" fill="url(#bg)"/>
+                <ellipse cx="400" cy="430" rx="280" ry="70" fill="#E2E8F0"/>
+                <ellipse cx="400" cy="418" rx="260" ry="60" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/>
+                <!-- Chilled Paani Bowl -->
+                <path d="M160 280 C160 350, 290 350, 290 280 Z" fill="${accentColor}"/>
+                <ellipse cx="225" cy="280" rx="65" ry="20" fill="#34D399"/>
+                <!-- Golden Crispy Puris -->
+                <circle cx="370" cy="350" r="58" fill="#F59E0B" stroke="#D97706" stroke-width="5"/>
+                <circle cx="485" cy="355" r="58" fill="#FBBF24" stroke="#D97706" stroke-width="5"/>
+                <circle cx="425" cy="265" r="56" fill="#F59E0B" stroke="#B45309" stroke-width="5"/>
+                <circle cx="555" cy="285" r="52" fill="#FCD34D" stroke="#D97706" stroke-width="5"/>
+                <!-- Stuffing & Garnish -->
+                <circle cx="425" cy="245" r="24" fill="#10B981"/>
+                <circle cx="370" cy="330" r="22" fill="#EF4444"/>
+                <text x="400" y="520" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="800" fill="#0F172A">${title}</text>
+                <text x="400" y="558" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="600" fill="#475569">${subtitle}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        const FALLBACK_SVGS = {
+            paani: createDishSvgDataUri('Crispy Paani Puri Platter', 'Chilled Pudina & Imli Paani', '#059669', '#FEF3C7', '#D1FAE5'),
+            dahi: createDishSvgDataUri('Creamy Dahi Paani Puri', 'Sweet Curd, Tamarind & Nylon Sev', '#D97706', '#FFEDD5', '#FEF9C3'),
+            sukha: createDishSvgDataUri('Chatpata Sukha Masala Puri', 'Crunchy Sev, Ragda & Chaat Masala', '#EA580C', '#FEF3C7', '#FFEDD5'),
+            platter: createDishSvgDataUri('Multi-Flavour Tasting Platter', '18 Crispy Puris + 3 Chilled Waters', '#7C3AED', '#F3E8FF', '#FEF3C7')
+        };
+
+        // ==========================================
+        // 2. DATA: 7 SIGNATURE WATER FLAVOURS
+        // ==========================================
+        const WATER_FLAVORS = [
+            { id: 'pudina', name: 'Teekha Pudina', tag: 'Spicy & Minty', spice: '🌶️🌶️', desc: 'Fresh garden mint, coriander, green chilli & black salt.', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' },
+            { id: 'imli', name: 'Khatta Meetha Imli', tag: 'Sweet & Tangy', spice: '🍯✨', desc: 'Aged tamarind pulp, organic jaggery & roasted cumin.', badge: 'bg-amber-100 text-amber-900 border-amber-200', dot: 'bg-amber-600' },
+            { id: 'hing', name: 'Hing Jeera Tadka', tag: 'Aromatic & Digestive', spice: '🌿🔥', desc: 'Smoky roasted jeera with aromatic Hathras hing tadka.', badge: 'bg-yellow-100 text-yellow-900 border-yellow-200', dot: 'bg-yellow-500' },
+            { id: 'lehsun', name: 'Lehsun Garlic Tadka', tag: 'Fiery & Bold', spice: '🌶️🌶️🌶️', desc: 'Crushed roasted garlic, Kashmiri red chilli & lemon zest.', badge: 'bg-orange-100 text-orange-900 border-orange-200', dot: 'bg-orange-500' },
+            { id: 'kairi', name: 'Kacchi Kairi Raw Mango', tag: 'Zesty Summer Tang', spice: '🥭⚡', desc: 'Tangy green raw mango blended with pudina & rock salt.', badge: 'bg-lime-100 text-lime-800 border-lime-200', dot: 'bg-lime-500' },
+            { id: 'hajma', name: 'Hajma Digestive', tag: 'Chatpata Masala', spice: '✨🍋', desc: 'Classic street-style chatpata digestive spice blend.', badge: 'bg-purple-100 text-purple-800 border-purple-200', dot: 'bg-purple-500' },
+            { id: 'guava', name: 'Guava Chilli Twist', tag: 'Sweet-Spicy Fusion', spice: '🍈🌶️', desc: 'Pink Allahabad guava nectar with a fiery chilli-salt rim.', badge: 'bg-rose-100 text-rose-800 border-rose-200', dot: 'bg-rose-500' }
+        ];
+
+        // ==========================================
+        // 3. DATA: 8-PHOTO GALLERY & 4-PHOTO HERO CAROUSEL
+        // ==========================================
+        const PHOTO_GALLERY = [
+            {
+                title: 'Classic Crispy Golgappa Platter',
+                sub: 'Hand-rolled golden puris with chilled Teekha Pudina paani',
+                badge: 'Bestseller • ₹50',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pani_puri.jpg?width=900',
+                fallback: FALLBACK_SVGS.paani,
+                targetMenuId: 'regular-pp'
+            },
+            {
+                title: 'Creamy Dahi Paani Puri',
+                sub: 'Topped with whipped sweet curd, tamarind chutney & nylon sev',
+                badge: 'Customer Favorite • ₹75',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dahi_puri.jpg?width=900',
+                fallback: FALLBACK_SVGS.dahi,
+                targetMenuId: 'dahi-pp'
+            },
+            {
+                title: 'Minty Pudina Paani Shots',
+                sub: 'Chilled at 4°C with fresh coriander, mint & crunchy boondi',
+                badge: '7 Water Flavours',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Minty_pani_puri.jpg?width=900',
+                fallback: FALLBACK_SVGS.paani,
+                targetMenuId: 'water-bottle'
+            },
+            {
+                title: 'Perfect Street-Style Chaat Platter',
+                sub: 'Packed separately so every puri arrives 100% crisp & crunchy',
+                badge: 'Party Hit • ₹130',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pani_Puri_-_Perfect_Street_food.JPG?width=900',
+                fallback: FALLBACK_SVGS.platter,
+                targetMenuId: 'tasting-platter'
+            },
+            {
+                title: 'Loaded Dahi Sev Puri',
+                sub: 'Bursting with spiced potato-chickpea masala, dahi & pomegranate',
+                badge: 'Rich & Creamy • ₹75',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dahi_Sev_Puri.jpg?width=900',
+                fallback: FALLBACK_SVGS.dahi,
+                targetMenuId: 'dahi-pp'
+            },
+            {
+                title: 'Authentic Indian Gol Gappa Basket',
+                sub: 'Traditional street flavours crafted in an ultra-hygienic kitchen',
+                badge: '100% RO Water',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pani_puri_Gol_Gappa,_Foods_of_India.jpg?width=900',
+                fallback: FALLBACK_SVGS.paani,
+                targetMenuId: 'regular-pp'
+            },
+            {
+                title: 'Golden Fried Crispy Puris',
+                sub: 'Light, airy suji & atta puris fried in fresh golden oil',
+                badge: 'Extra Crunchy',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Puri_For_Pani_Puri.jpg?width=900',
+                fallback: FALLBACK_SVGS.sukha,
+                targetMenuId: 'family-box'
+            },
+            {
+                title: 'Chatpata Sukha Masala Puri',
+                sub: 'Dry spiced ragda, roasted jeera, onions & tangy chaat masala',
+                badge: 'Spicy Crunch • ₹55',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Masala_Puri_1.jpg?width=900',
+                fallback: FALLBACK_SVGS.sukha,
+                targetMenuId: 'sukha-pp'
+            }
+        ];
+
+        // ==========================================
+        // 4. DATA: MENU ITEMS & CATEGORIES
+        // ==========================================
+        const CATEGORIES = [
+            { id: 'all', label: 'All Items (6)' },
+            { id: 'bestsellers', label: '🔥 Bestsellers' },
+            { id: 'puri', label: '🟢 Paani & Sukha Puri' },
+            { id: 'dahi', label: '🥣 Dahi Chaat' },
+            { id: 'party', label: '🎉 Party & Bottles' }
+        ];
+
+        const MENU_ITEMS = [
+            {
+                id: 'regular-pp',
+                name: 'Regular Paani Puri (8 Pcs)',
+                price: 50,
+                categories: ['bestsellers', 'puri'],
+                badge: 'Bestseller',
+                badgeColor: 'bg-emerald-600',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pani_puri.jpg?width=800',
+                fallback: FALLBACK_SVGS.paani,
+                description: '8 crisp hand-rolled puris with spiced potato-chickpea ragda, boondi & your choice of chilled signature paani.',
+                mode: 'single-flavor',
+                defaultFlavor: 'pudina'
+            },
+            {
+                id: 'sukha-pp',
+                name: 'Sukha Paani Puri (8 Pcs)',
+                price: 55,
+                categories: ['bestsellers', 'puri'],
+                badge: 'Crunchy Favorite',
+                badgeColor: 'bg-amber-600',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Masala_Puri_1.jpg?width=800',
+                fallback: FALLBACK_SVGS.sukha,
+                description: '8 crisp puris stuffed with spiced ragda, onions, nylon sev, chaat masala & dry chutneys + optional 100ml side shot.',
+                mode: 'sukha',
+                spiceLevels: ['Mild', 'Medium', 'Spicy', 'Extra Teekha'],
+                defaultSpice: 'Medium'
+            },
+            {
+                id: 'dahi-pp',
+                name: 'Dahi Paani Puri (8 Pcs)',
+                price: 75,
+                categories: ['bestsellers', 'dahi'],
+                badge: 'Creamy & Tangy',
+                badgeColor: 'bg-orange-500',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Dahi_puri.jpg?width=800',
+                fallback: FALLBACK_SVGS.dahi,
+                description: '8 stuffed puris generously topped with chilled sweet curd (dahi), tamarind & mint chutneys, nylon sev & pomegranate.',
+                mode: 'dahi'
+            },
+            {
+                id: 'tasting-platter',
+                name: 'Multi-Flavour Tasting Platter (18 Pcs)',
+                price: 130,
+                categories: ['bestsellers', 'party'],
+                badge: 'Pick 3 Flavours',
+                badgeColor: 'bg-purple-600',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pani_Puri_-_Perfect_Street_food.JPG?width=800',
+                fallback: FALLBACK_SVGS.platter,
+                description: '18 crisp puris, masala stuffing, sev, and any 3 chilled flavoured waters of your choice to taste them all!',
+                mode: 'multi-flavor',
+                maxFlavors: 3,
+                defaultFlavors: ['pudina', 'imli', 'kairi']
+            },
+            {
+                id: 'family-box',
+                name: 'Family Party Box (40 Pcs + 1L Paani)',
+                price: 249,
+                categories: ['party'],
+                badge: 'Free Delivery Eligible',
+                badgeColor: 'bg-rose-600',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Puri_For_Pani_Puri.jpg?width=800',
+                fallback: FALLBACK_SVGS.platter,
+                description: 'Mega party pack with 40 extra-crunchy puris, large ragda box, sev, chutneys & 1 Litre (2 x 500ml) chilled paani.',
+                mode: 'multi-flavor',
+                maxFlavors: 2,
+                defaultFlavors: ['pudina', 'imli']
+            },
+            {
+                id: 'water-bottle',
+                name: 'Chilled Flavoured Paani Bottle (250ml)',
+                price: 35,
+                categories: ['party'],
+                badge: 'Chilled 250ml',
+                badgeColor: 'bg-teal-600',
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Minty_pani_puri.jpg?width=800',
+                fallback: FALLBACK_SVGS.paani,
+                description: 'Sealed, ice-chilled 250ml bottle of freshly blended 100% RO-mineral paani in any of our 7 signature flavours.',
+                mode: 'single-flavor',
+                defaultFlavor: 'pudina'
+            }
+        ];
+
+        // ==========================================
+        // 5. APPLICATION STATE
+        // ==========================================
+        let heroSlideIndex = 0;
+        let heroAutoTimer = null;
+        let lightboxIndex = 0;
+        let activeCategory = 'all';
+        let cart = [];
+        let selectedPaymentMethod = 'FULL'; // 'FULL' | 'HALF' | 'COD'
+
+        const cardSelections = {};
+        MENU_ITEMS.forEach(item => {
+            cardSelections[item.id] = {
+                flavor: item.defaultFlavor || 'pudina',
+                flavors: item.defaultFlavors ? [...item.defaultFlavors] : ['pudina'],
+                spice: item.defaultSpice || 'Medium',
+                sideWater: 'None'
+            };
+        });
+
+        // GPS & Map State
+        let customerLocation = { lat: 23.0225, lng: 72.5714, accuracy: null };
+        let checkoutMap = null;
+        let checkoutMarker = null;
+
+        // Post-Order Tracking State
+        let activeOrder = null;
+        let trackingMap = null;
+        let customerTrackMarker = null;
+        let riderMarker = null;
+        let routeLine = null;
+        let liveGpsWatchId = null;
+        let deliveryStage = 0;
+        let deliveryTimer = null;
+
+        // ==========================================
+        // 6. INITIALIZATION
+        // ==========================================
+        window.onload = function () {
+            renderHeroCarousel();
+            startHeroAutoPlay();
+            renderFlavorGuide();
+            renderCategoryTabs();
+            renderMenu();
+            renderPhotoGallery();
+            loadSavedCustomerDetails();
+            updateCartUI();
+        };
+
+        // ==========================================
+        // 7. HERO CAROUSEL & 8-PHOTO GALLERY + LIGHTBOX
+        // ==========================================
+        function renderHeroCarousel() {
+            const heroPhotos = PHOTO_GALLERY.slice(0, 4);
+            const current = heroPhotos[heroSlideIndex];
+
+            const mainImg = document.getElementById('heroMainImg');
+            mainImg.onerror = function () {
+                this.onerror = null;
+                this.src = current.fallback;
+            };
+            mainImg.src = current.img;
+
+            document.getElementById('heroSlideBadge').textContent = current.badge;
+            document.getElementById('heroSlideTitle').textContent = current.title;
+            document.getElementById('heroSlideSub').textContent = current.sub;
+
+            const thumbContainer = document.getElementById('heroThumbnails');
+            thumbContainer.innerHTML = heroPhotos.map((p, idx) => `
+                <button type="button" onclick="setHeroSlide(${idx})"
+                        class="relative rounded-xl overflow-hidden aspect-[4/3] border-2 transition-all ${idx === heroSlideIndex ? 'border-emerald-600 ring-2 ring-emerald-500/30 scale-[1.02]' : 'border-transparent opacity-70 hover:opacity-100'}">
+                    <img src="${p.img}" alt="${p.title}"
+                         onerror="this.onerror=null; this.src='${p.fallback}';"
+                         class="w-full h-full object-cover">
+                </button>
+            `).join('');
+        }
+
+        function setHeroSlide(idx) {
+            heroSlideIndex = idx;
+            renderHeroCarousel();
+            startHeroAutoPlay();
+        }
+
+        function changeHeroSlide(delta) {
+            heroSlideIndex = (heroSlideIndex + delta + 4) % 4;
+            renderHeroCarousel();
+            startHeroAutoPlay();
+        }
+
+        function startHeroAutoPlay() {
+            if (heroAutoTimer) clearInterval(heroAutoTimer);
+            heroAutoTimer = setInterval(() => {
+                heroSlideIndex = (heroSlideIndex + 1) % 4;
+                renderHeroCarousel();
+            }, 4500);
+        }
+
+        function renderPhotoGallery() {
+            const grid = document.getElementById('photoGalleryGrid');
+            grid.innerHTML = PHOTO_GALLERY.map((photo, idx) => `
+                <div class="group bg-white rounded-2xl overflow-hidden border border-amber-200/80 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] bg-amber-100 overflow-hidden cursor-zoom-in" onclick="openLightbox(${idx})">
+                        <img src="${photo.img}" alt="${photo.title}" loading="lazy"
+                             onerror="this.onerror=null; this.src='${photo.fallback}';"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-xs">
+                            ${photo.badge}
+                        </span>
+                        <span class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white/90 text-slate-800 flex items-center justify-center text-xs shadow-xs opacity-90 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                        </span>
+                    </div>
+                    <div class="p-3 flex flex-col justify-between flex-1 gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug line-clamp-1">${photo.title}</h3>
+                            <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">${photo.sub}</p>
+                        </div>
+                        <button type="button" onclick="orderSimilarFromPhoto('${photo.targetMenuId}')"
+                                class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-[11px] font-extrabold transition-colors">
+                            <i class="fa-solid fa-bolt mr-1"></i>Order Similar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLightbox(idx) {
+            lightboxIndex = idx;
+            updateLightboxContent();
+            document.getElementById('photoLightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('photoLightbox').classList.add('hidden');
+        }
+
+        function stepLightbox(delta) {
+            lightboxIndex = (lightboxIndex + delta + PHOTO_GALLERY.length) % PHOTO_GALLERY.length;
+            updateLightboxContent();
+        }
+
+        function updateLightboxContent() {
+            const item = PHOTO_GALLERY[lightboxIndex];
+            const img = document.getElementById('lightboxImg');
+            img.onerror = function () {
+                this.onerror = null;
+                this.src = item.fallback;
+            };
+            img.src = item.img;
+            document.getElementById('lightboxCounter').textContent = `Photo ${lightboxIndex + 1} of ${PHOTO_GALLERY.length}`;
+            document.getElementById('lightboxTitle').textContent = item.title;
+            document.getElementById('lightboxDesc').textContent = item.sub;
+            document.getElementById('lightboxOrderBtn').onclick = function () {
+                closeLightbox();
+                orderSimilarFromPhoto(item.targetMenuId);
+            };
+        }
+
+        function orderSimilarFromPhoto(menuId) {
+            activeCategory = 'all';
+            renderCategoryTabs();
+            renderMenu();
+            const cardEl = document.getElementById(`menu-card-${menuId}`);
+            if (cardEl) {
+                cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                cardEl.classList.add('ring-4', 'ring-emerald-400');
+                setTimeout(() => cardEl.classList.remove('ring-4', 'ring-emerald-400'), 1800);
+            }
+            showToast('Select your flavour & add to cart!');
+        }
+
+        // ==========================================
+        // 8. FLAVOR GUIDE & CUSTOMIZABLE MENU RENDERING
+        // ==========================================
+        function renderFlavorGuide() {
+            const grid = document.getElementById('flavorGuideGrid');
+            grid.innerHTML = WATER_FLAVORS.map(f => `
+                <div class="p-3 rounded-2xl border ${f.badge} flex items-start gap-2.5 transition-transform hover:-translate-y-0.5">
+                    <span class="w-3 h-3 rounded-full ${f.dot} mt-1 shrink-0"></span>
+                    <div class="min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-xs font-extrabold truncate">${f.name}</p>
+                            <span class="text-[10px] font-bold shrink-0">${f.spice}</span>
+                        </div>
+                        <p class="text-[10px] font-bold opacity-80 mt-0.5">${f.tag}</p>
+                        <p class="text-[11px] opacity-75 leading-snug mt-1">${f.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCategoryTabs() {
+            const bar = document.getElementById('categoryFilterBar');
+            bar.innerHTML = CATEGORIES.map(cat => `
+                <button type="button" onclick="setActiveCategory('${cat.id}')"
+                        class="shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold border transition-all ${activeCategory === cat.id ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-slate-600 border-amber-200 hover:bg-amber-50'}">
+                    ${cat.label}
+                </button>
+            `).join('');
+        }
+
+        function setActiveCategory(catId) {
+            activeCategory = catId;
+            renderCategoryTabs();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menuGrid');
+            const filtered = activeCategory === 'all'
+                ? MENU_ITEMS
+                : MENU_ITEMS.filter(item => item.categories.includes(activeCategory));
+
+            grid.innerHTML = filtered.map(item => {
+                const sel = cardSelections[item.id];
+                let customHTML = '';
+
+                if (item.mode === 'single-flavor') {
+                    customHTML = `
+                        <div class="mb-4">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 mb-1.5">Choose Chilled Water Flavour:</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${WATER_FLAVORS.map(f => {
+                                    const active = sel.flavor === f.id;
+                                    return `
+                                        <button type="button" onclick="selectSingleFlavor('${item.id}', '${f.id}')"
+                                            class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'}">
+                                            ${f.name}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (item.mode === 'multi-flavor') {
+                    customHTML = `
+                        <div class="mb-4">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 mb-1.5">
+                                Pick up to ${item.maxFlavors} Flavours (${sel.flavors.length}/${item.maxFlavors} selected):
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${WATER_FLAVORS.map(f => {
+                                    const active = sel.flavors.includes(f.id);
+                                    return `
+                                        <button type="button" onclick="toggleMultiFlavor('${item.id}', '${f.id}', ${item.maxFlavors})"
+                                            class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${active ? 'bg-purple-600 text-white border-purple-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-purple-300'}">
+                                            ${active ? '✓ ' : ''}${f.name}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (item.mode === 'sukha') {
+                    customHTML = `
+                        <div class="mb-3">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 mb-1.5">Spice Level:</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${item.spiceLevels.map(sp => `
+                                    <button type="button" onclick="selectSpice('${item.id}', '${sp}')"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${sel.spice === sp ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-200'}">
+                                        ${sp}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 mb-1">Optional 100ml Side Paani Shot (Free):</p>
+                            <select onchange="selectSideWater('${item.id}', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white outline-none focus:border-emerald-500">
+                                <option value="None" ${sel.sideWater === 'None' ? 'selected' : ''}>No Side Water (Pure Crispy Sukha)</option>
+                                ${WATER_FLAVORS.map(f => `<option value="${f.name}" ${sel.sideWater === f.name ? 'selected' : ''}>+ 100ml ${f.name} Shot</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                } else if (item.mode === 'dahi') {
+                    customHTML = `
+                        <div class="mb-4">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 mb-1">Optional Water Flavour Add-on (+₹10):</p>
+                            <select onchange="selectSideWater('${item.id}', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white outline-none focus:border-emerald-500">
+                                <option value="None" ${sel.sideWater === 'None' ? 'selected' : ''}>No Extra Water (Classic Creamy Dahi Puri)</option>
+                                ${WATER_FLAVORS.map(f => `<option value="${f.name}" ${sel.sideWater === f.name ? 'selected' : ''}>+ ${f.name} Paani (+₹10)</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                }
+
+                const extraPrice = (item.mode === 'dahi' && sel.sideWater !== 'None') ? 10 : 0;
+                const finalPrice = item.price + extraPrice;
+
+                return `
+                    <article id="menu-card-${item.id}" class="bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl border border-amber-200/70 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="relative h-52 w-full bg-amber-100 overflow-hidden">
+                                <img src="${item.img}" alt="${item.name}" loading="lazy"
+                                     onerror="this.onerror=null; this.src='${item.fallback}';"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <span class="absolute top-3 left-3 px-3 py-1 rounded-full ${item.badgeColor} text-white text-[10px] font-extrabold uppercase tracking-wide shadow-md">
+                                    ${item.badge}
+                                </span>
+                                <span class="absolute bottom-3 right-3 px-3 py-1 rounded-xl bg-white/95 backdrop-blur-xs text-emerald-700 font-black text-base shadow-md border border-emerald-100">
+                                    ₹${finalPrice}
+                                </span>
+                            </div>
+
+                            <div class="p-5 pb-2">
+                                <h3 class="font-extrabold text-slate-900 text-lg leading-tight mb-1.5">${item.name}</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed mb-4">${item.description}</p>
+                                ${customHTML}
+                            </div>
+                        </div>
+
+                        <div class="p-5 pt-0">
+                            <button type="button" onclick="addToCart('${item.id}')"
+                                class="w-full py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 font-extrabold text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>Add to Cart • ₹${finalPrice}</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function selectSingleFlavor(itemId, flavorId) {
+            cardSelections[itemId].flavor = flavorId;
+            renderMenu();
+        }
+
+        function toggleMultiFlavor(itemId, flavorId, maxFlavors) {
+            const list = cardSelections[itemId].flavors;
+            const idx = list.indexOf(flavorId);
+            if (idx > -1) {
+                if (list.length > 1) list.splice(idx, 1);
+                else showToast('Keep at least 1 water flavour selected!');
+            } else {
+                if (list.length >= maxFlavors) {
+                    list.shift();
+                }
+                list.push(flavorId);
+            }
+            renderMenu();
+        }
+
+        function selectSpice(itemId, spice) {
+            cardSelections[itemId].spice = spice;
+            renderMenu();
+        }
+
+        function selectSideWater(itemId, val) {
+            cardSelections[itemId].sideWater = val;
+            renderMenu();
+        }
+
+        // ==========================================
+        // 9. CART LOGIC & FREE DELIVERY PROGRESS BAR
+        // ==========================================
+        function getFlavorName(id) {
+            const f = WATER_FLAVORS.find(x => x.id === id);
+            return f ? f.name : id;
+        }
+
+        function addToCart(itemId) {
+            const item = MENU_ITEMS.find(m => m.id === itemId);
+            const sel = cardSelections[itemId];
+            if (!item) return;
+
+            let unitPrice = item.price;
+            let details = '';
+
+            if (item.mode === 'single-flavor') {
+                details = `Water: ${getFlavorName(sel.flavor)}`;
+            } else if (item.mode === 'multi-flavor') {
+                details = `Flavours: ${sel.flavors.map(getFlavorName).join(', ')}`;
+            } else if (item.mode === 'sukha') {
+                details = `Spice: ${sel.spice}` + (sel.sideWater !== 'None' ? ` • Side Shot: ${sel.sideWater}` : ' • No Side Water');
+            } else if (item.mode === 'dahi') {
+                if (sel.sideWater !== 'None') {
+                    unitPrice += 10;
+                    details = `Classic Dahi + ${sel.sideWater} Paani`;
+                } else {
+                    details = 'Classic Creamy Dahi Puri';
+                }
+            }
+
+            const cartKey = `${item.id}|${details}`;
+            const existing = cart.find(c => c.key === cartKey);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key: cartKey,
+                    id: item.id,
+                    name: item.name,
+                    details,
+                    unitPrice,
+                    qty: 1
+                });
+            }
+
+            updateCartUI();
+            showToast(`Added ${item.name} to cart!`);
+        }
+
+        function updateCartQty(key, delta) {
+            const idx = cart.findIndex(c => c.key === key);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        function getCartTotals() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.unitPrice * item.qty), 0);
+            const delivery = (subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD) ? 0 : DELIVERY_FEE;
+            const total = subtotal + delivery;
+            return { count, subtotal, delivery, total };
+        }
+
+        function updateCartUI() {
+            const { count, subtotal, delivery, total } = getCartTotals();
+
+            // Header badge
+            document.getElementById('navCartCount').textContent = count;
+
+            // Mobile bottom sticky bar
+            const mobileBar = document.getElementById('mobileCartBar');
+            if (count > 0 && !document.getElementById('storefrontView').classList.contains('hidden')) {
+                mobileBar.classList.remove('hidden');
+            } else {
+                mobileBar.classList.add('hidden');
+            }
+            document.getElementById('mobileCartCount').textContent = `${count} Item${count > 1 ? 's' : ''}`;
+            document.getElementById('mobileCartTotal').textContent = `₹${total}`;
+
+            // Free delivery progress calculation
+            const remainingForFree = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
+            const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+
+            document.getElementById('freeDeliveryBar').style.width = `${pct}%`;
+            document.getElementById('freeDeliveryPercent').textContent = `${pct}%`;
+            if (remainingForFree === 0 && subtotal > 0) {
+                document.getElementById('freeDeliveryMessage').innerHTML = '🎉 Congrats! You unlocked <strong>FREE Express Delivery!</strong>';
+                document.getElementById('mobileFreeDelHint').textContent = '🎉 FREE Express Delivery unlocked!';
+            } else {
+                document.getElementById('freeDeliveryMessage').innerHTML = `Add <strong>₹${remainingForFree}</strong> more for <strong>FREE Delivery</strong>!`;
+                document.getElementById('mobileFreeDelHint').textContent = `Add ₹${remainingForFree} more for FREE delivery`;
+            }
+
+            // Cart items drawer list
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartDrawerFooter');
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3">
+                            🟢
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Your Paani Puri Cart is Empty</h4>
+                        <p class="text-xs text-slate-500 mt-1 max-w-xs">Choose Regular, Sukha, or Dahi Paani Puri with chilled flavours from our menu!</p>
+                        <button type="button" onclick="toggleCartDrawer(false)"
+                                class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+                            Explore Menu
+                        </button>
+                    </div>
+                `;
+            } else {
+                footer.classList.remove('hidden');
+                container.innerHTML = cart.map(item => `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-extrabold text-slate-900 text-xs sm:text-sm truncate">${item.name}</p>
+                            <p class="text-[11px] font-semibold text-emerald-700 mt-0.5">${item.details}</p>
+                            <p class="text-xs font-black text-slate-800 mt-1">₹${item.unitPrice * item.qty} <span class="text-[10px] font-normal text-slate-400">(₹${item.unitPrice} each)</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white px-2 py-1 rounded-xl border border-slate-200 shrink-0">
+                            <button type="button" onclick="updateCartQty('${item.key.replace(/'/g, "\\'")}', -1)"
+                                    class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-black text-xs flex items-center justify-center">
+                                -
+                            </button>
+                            <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+                            <button type="button" onclick="updateCartQty('${item.key.replace(/'/g, "\\'")}', 1)"
+                                    class="w-6 h-6 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white font-black text-xs flex items-center justify-center">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('cartSubtotalText').textContent = `₹${subtotal}`;
+            document.getElementById('cartDeliveryText').innerHTML = delivery === 0
+                ? '<span class="text-emerald-600 font-extrabold">FREE</span>'
+                : `₹${delivery}`;
+            document.getElementById('cartGrandTotalText').textContent = `₹${total}`;
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cartDrawer');
+            const backdrop = document.getElementById('cartDrawerBackdrop');
+            if (open) {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                backdrop.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        // ==========================================
+        // 10. LOCALSTORAGE AUTOFILL, GPS & CHECKOUT MODAL
+        // ==========================================
+        function loadSavedCustomerDetails() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('chaatStreetCustomer') || '{}');
+                if (saved.name) document.getElementById('custName').value = saved.name;
+                if (saved.phone) document.getElementById('custPhone').value = saved.phone;
+                if (saved.address) document.getElementById('custAddress').value = saved.address;
+            } catch (e) {
+                // Ignore storage errors
+            }
+        }
+
+        function saveCustomerDetails(name, phone, address) {
+            try {
+                localStorage.setItem('chaatStreetCustomer', JSON.stringify({ name, phone, address }));
+            } catch (e) {
+                // Ignore storage errors
+            }
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            toggleCartDrawer(false);
+            const { total } = getCartTotals();
+            document.getElementById('checkoutModalTotal').textContent = `₹${total}`;
+            document.getElementById('checkoutError').classList.add('hidden');
+            document.getElementById('checkoutModal').classList.remove('hidden');
+
+            updatePaymentUI();
+            setTimeout(() => {
+                initCheckoutMap();
+            }, 150);
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+        }
+
+        function initCheckoutMap() {
+            if (!checkoutMap) {
+                checkoutMap = L.map('checkoutMap').setView([customerLocation.lat, customerLocation.lng], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap'
+                }).addTo(checkoutMap);
+
+                checkoutMarker = L.marker([customerLocation.lat, customerLocation.lng], { draggable: true }).addTo(checkoutMap);
+                checkoutMarker.bindPopup('📍 Your Delivery Pin (Drag or tap map to adjust)').openPopup();
+
+                checkoutMarker.on('dragend', function () {
+                    const pos = checkoutMarker.getLatLng();
+                    updateCustomerCoords(pos.lat, pos.lng, null);
+                });
+
+                checkoutMap.on('click', function (e) {
+                    checkoutMarker.setLatLng(e.latlng);
+                    updateCustomerCoords(e.latlng.lat, e.latlng.lng, null);
+                });
+            } else {
+                checkoutMap.invalidateSize();
+                checkoutMap.setView([customerLocation.lat, customerLocation.lng], 15);
+                checkoutMarker.setLatLng([customerLocation.lat, customerLocation.lng]);
+            }
+            updateCustomerCoords(customerLocation.lat, customerLocation.lng, customerLocation.accuracy);
+        }
+
+        function updateCustomerCoords(lat, lng, accuracy) {
+            customerLocation = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)), accuracy };
+            const accText = accuracy ? ` (±${Math.round(accuracy)}m accuracy)` : ' (Pinned on map)';
+            document.getElementById('gpsCoordsText').textContent = `GPS: ${customerLocation.lat}, ${customerLocation.lng}${accText}`;
+        }
+
+        function detectCurrentGps() {
+            const btn = document.getElementById('detectGpsBtn');
+            if (!navigator.geolocation) {
+                showCheckoutError('GPS is not supported by your browser. Using Demo Pin instead.');
+                useDemoLocation();
+                return;
+            }
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Locating...</span>';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i><span>GPS Locked!</span>';
+                    updateCustomerCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+                    if (checkoutMap && checkoutMarker) {
+                        checkoutMap.setView([customerLocation.lat, customerLocation.lng], 16);
+                        checkoutMarker.setLatLng([customerLocation.lat, customerLocation.lng]).openPopup();
+                    }
+                    showToast('Current GPS location pinned!');
+                },
+                () => {
+                    btn.innerHTML = '<i class="fa-solid fa-crosshairs"></i><span>Detect My Current GPS</span>';
+                    showToast('GPS permission blocked — Demo Pin set. You can drag the pin!');
+                    useDemoLocation();
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function useDemoLocation() {
+            const demoLat = 23.030357;
+            const demoLng = 72.517845;
+            updateCustomerCoords(demoLat, demoLng, 15);
+            if (checkoutMap && checkoutMarker) {
+                checkoutMap.setView([demoLat, demoLng], 15);
+                checkoutMarker.setLatLng([demoLat, demoLng]).openPopup();
+            }
+        }
+
+        // ==========================================
+        // 11. PAYMENT SELECTOR & SCANNABLE UPI QR (6299542165-3@ybl)
+        // ==========================================
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            const radios = document.getElementsByName('paymentMethod');
+            radios.forEach(r => { r.checked = (r.value === method); });
+            updatePaymentUI();
+        }
+
+        function updatePaymentUI() {
+            const { total } = getCartTotals();
+            const halfAmount = Math.ceil(total / 2);
+            const remainingHalf = total - halfAmount;
+
+            document.getElementById('payFullBadge').textContent = `Pay ₹${total}`;
+            document.getElementById('payHalfBadge').textContent = `Pay ₹${halfAmount} Now`;
+            document.getElementById('payCodBadge').textContent = `₹${total} on Delivery`;
+
+            const cards = {
+                FULL: document.getElementById('payCardFull'),
+                HALF: document.getElementById('payCardHalf'),
+                COD: document.getElementById('payCardCod')
+            };
+            Object.keys(cards).forEach(key => {
+                cards[key].className = key === selectedPaymentMethod
+                    ? 'cursor-pointer p-3 rounded-xl border-2 border-emerald-600 bg-white shadow-xs transition-all flex flex-col justify-between'
+                    : 'cursor-pointer p-3 rounded-xl border-2 border-slate-200 bg-white/80 hover:border-emerald-300 transition-all flex flex-col justify-between';
+            });
+
+            const upiSection = document.getElementById('upiQrSection');
+            const codSection = document.getElementById('codInfoSection');
+            const balanceBox = document.getElementById('upiBalanceBox');
+            const summaryLabel = document.getElementById('checkoutPaySummaryLabel');
+            const modalTotal = document.getElementById('checkoutModalTotal');
+
+            if (selectedPaymentMethod === 'COD') {
+                upiSection.classList.add('hidden');
+                codSection.classList.remove('hidden');
+                document.getElementById('codAmountText').textContent = `₹${total}`;
+                summaryLabel.textContent = 'Cash on Delivery (Pay at Doorstep)';
+                modalTotal.textContent = `₹${total}`;
+            } else {
+                codSection.classList.add('hidden');
+                upiSection.classList.remove('hidden');
+
+                const payableNow = selectedPaymentMethod === 'HALF' ? halfAmount : total;
+                document.getElementById('upiPayableNowText').textContent = `₹${payableNow}`;
+
+                if (selectedPaymentMethod === 'HALF') {
+                    balanceBox.classList.remove('hidden');
+                    document.getElementById('upiRemainingText').textContent = `₹${remainingHalf}`;
+                    summaryLabel.textContent = `Half Payment (₹${payableNow} UPI Now + ₹${remainingHalf} COD)`;
+                    modalTotal.textContent = `₹${payableNow} Now`;
+                } else {
+                    balanceBox.classList.add('hidden');
+                    summaryLabel.textContent = 'Full Payment (100% via UPI QR)';
+                    modalTotal.textContent = `₹${payableNow}`;
+                }
+
+                const upiLink = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${payableNow}&cu=INR&tn=${encodeURIComponent('PaaniPuriOrder')}`;
+                document.getElementById('openUpiAppBtn').href = upiLink;
+
+                const qrContainer = document.getElementById('upiQrContainer');
+                qrContainer.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(qrContainer, {
+                        text: upiLink,
+                        width: 136,
+                        height: 136,
+                        colorDark: '#064e3b',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } else {
+                    // Bulletproof SVG QR fallback if CDN is offline
+                    qrContainer.innerHTML = `<svg viewBox="0 0 100 100" class="w-32 h-32 fill-emerald-900">
+                        <rect x="5" y="5" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="12" y="12" width="11" height="11"/>
+                        <rect x="70" y="5" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="77" y="12" width="11" height="11"/>
+                        <rect x="5" y="70" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="12" y="77" width="11" height="11"/>
+                        <rect x="42" y="15" width="16" height="16"/><rect x="42" y="42" width="16" height="16"/>
+                        <rect x="70" y="45" width="20" height="20"/><rect x="45" y="72" width="25" height="20"/>
+                    </svg>`;
+                }
+            }
+        }
+
+        function copyUpiId() {
+            copyTextToClipboard(MERCHANT_UPI_ID, `UPI ID (${MERCHANT_UPI_ID}) copied!`);
+        }
+
+        function showCheckoutError(msg) {
+            const box = document.getElementById('checkoutError');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 12. PLACE ORDER & SEND TO WHATSAPP (6299542165)
+        // ==========================================
+        function handlePlaceOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            const notes = document.getElementById('custNotes').value.trim();
+            const utr = document.getElementById('upiUtrInput').value.trim();
+
+            if (!name || !phone || !address) {
+                showCheckoutError('Please fill in your Name, Phone Number, and Delivery Address.');
+                return;
+            }
+            if (cart.length === 0) {
+                showCheckoutError('Your cart is empty.');
+                return;
+            }
+
+            saveCustomerDetails(name, phone, address);
+
+            const totals = getCartTotals();
+            const orderId = 'PP-' + Math.floor(1000 + Math.random() * 9000);
+            const mapsLink = `https://maps.google.com/?q=${customerLocation.lat},${customerLocation.lng}`;
+
+            const halfAmount = Math.ceil(totals.total / 2);
+            const remainingHalf = totals.total - halfAmount;
+            let paymentModeLabel = '';
+            let paidNow = 0;
+            let balanceDue = 0;
+
+            if (selectedPaymentMethod === 'FULL') {
+                paymentModeLabel = 'Full Payment (100% UPI QR)';
+                paidNow = totals.total;
+                balanceDue = 0;
+            } else if (selectedPaymentMethod === 'HALF') {
+                paymentModeLabel = 'Half Payment (50% UPI QR + 50% COD)';
+                paidNow = halfAmount;
+                balanceDue = remainingHalf;
+            } else {
+                paymentModeLabel = 'Cash on Delivery (COD)';
+                paidNow = 0;
+                balanceDue = totals.total;
+            }
+
+            const itemLines = cart.map((item, i) =>
+                `${i + 1}. *${item.name}* x${item.qty} — ₹${item.unitPrice * item.qty}\n   _${item.details}_`
+            ).join('\n');
+
+            const paymentBlock = selectedPaymentMethod === 'COD'
+                ? `*Payment Mode:* Cash on Delivery (COD)\n*Payable on Delivery:* ₹${balanceDue}`
+                : `*Payment Mode:* ${paymentModeLabel}\n*UPI ID:* ${MERCHANT_UPI_ID}\n*Paid via UPI:* ₹${paidNow}\n*Balance Due on Delivery:* ₹${balanceDue}${utr ? `\n*UPI Ref/UTR:* ${utr}` : ''}`;
+
+            const whatsappText =
+`🟢 *NEW ORDER — CHAAT STREET PAANI PURI*
+━━━━━━━━━━━━━━━━━━━━
+*Order ID:* #${orderId}
+*Customer:* ${name}
+*Phone:* ${phone}
+*Address:* ${address}${notes ? `\n*Instructions:* ${notes}` : ''}
+
+*ITEMS ORDERED:*
+${itemLines}
+
+━━━━━━━━━━━━━━━━━━━━
+*Subtotal:* ₹${totals.subtotal}
+*Delivery:* ${totals.delivery === 0 ? 'FREE' : '₹' + totals.delivery}
+*GRAND TOTAL:* ₹${totals.total}
+
+💳 *PAYMENT DETAILS:*
+${paymentBlock}
+
+📍 *Live GPS Location:*
+${mapsLink}`;
+
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`;
+
+            activeOrder = {
+                orderId,
+                name,
+                phone,
+                address,
+                notes,
+                items: JSON.parse(JSON.stringify(cart)),
+                totals,
+                payment: {
+                    method: selectedPaymentMethod,
+                    label: paymentModeLabel,
+                    paidNow,
+                    balanceDue,
+                    utr
+                },
+                location: { ...customerLocation },
+                whatsappText,
+                whatsappUrl
+            };
+
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+            cart = [];
+            updateCartUI();
+            closeCheckoutModal();
+
+            document.getElementById('navTrackBtn').classList.remove('hidden');
+            document.getElementById('navTrackBtn').classList.add('inline-flex');
+            showTrackingView();
+            initTrackingExperience();
+        }
+
+        // ==========================================
+        // 13. LIVE POST-ORDER GPS DELIVERY TRACKER
+        // ==========================================
+        const TRACKING_STAGES = [
+            { title: 'Order Confirmed', sub: 'Sent via WhatsApp', icon: 'fa-check' },
+            { title: 'Packing Fresh Puris', sub: 'Chilling paani at 4°C', icon: 'fa-box-open' },
+            { title: 'Rider On The Way', sub: 'Live GPS active', icon: 'fa-motorcycle' },
+            { title: 'Delivered!', sub: 'Enjoy your chaat!', icon: 'fa-face-smile-beam' }
+        ];
+
+        function showStorefrontView() {
+            document.getElementById('trackingView').classList.add('hidden');
+            document.getElementById('storefrontView').classList.remove('hidden');
+            updateCartUI();
+        }
+
+        function showTrackingView() {
+            document.getElementById('storefrontView').classList.add('hidden');
+            document.getElementById('mobileCartBar').classList.add('hidden');
+            document.getElementById('trackingView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function initTrackingExperience() {
+            if (!activeOrder) return;
+            deliveryStage = 0;
+            renderTrackingStages();
+
+            document.getElementById('trackOrderId').textContent = `#${activeOrder.orderId}`;
+            document.getElementById('resendWhatsappBtn').href = activeOrder.whatsappUrl;
+            document.getElementById('trackGrandTotal').textContent = `₹${activeOrder.totals.total}`;
+
+            document.getElementById('trackCustomerInfo').innerHTML = `
+                <p><strong>Customer:</strong> ${activeOrder.name} (${activeOrder.phone})</p>
+                <p><strong>Address:</strong> ${activeOrder.address}</p>
+                ${activeOrder.notes ? `<p><strong>Note:</strong> ${activeOrder.notes}</p>` : ''}
+                <div class="mt-2 pt-2 border-t border-amber-200/80">
+                    <p><strong>Payment:</strong> <span class="text-emerald-700 font-extrabold">${activeOrder.payment.label}</span></p>
+                    <p><strong>Paid Now:</strong> ₹${activeOrder.payment.paidNow} • <strong>Due on Delivery:</strong> ₹${activeOrder.payment.balanceDue}</p>
+                    ${activeOrder.payment.utr ? `<p><strong>UPI UTR:</strong> ${activeOrder.payment.utr}</p>` : ''}
+                </div>
+            `;
+
+            document.getElementById('trackItemsList').innerHTML = activeOrder.items.map(item => `
+                <div class="flex items-start justify-between text-xs py-1.5 border-b border-slate-100">
+                    <div>
+                        <p class="font-bold text-slate-900">${item.name} × ${item.qty}</p>
+                        <p class="text-[11px] text-slate-500">${item.details}</p>
+                    </div>
+                    <span class="font-extrabold text-slate-800">₹${item.unitPrice * item.qty}</span>
+                </div>
+            `).join('');
+
+            // Initialize Live GPS Tracking Map
+            setTimeout(() => {
+                const dest = [activeOrder.location.lat, activeOrder.location.lng];
+                const shop = [activeOrder.location.lat - 0.012, activeOrder.location.lng - 0.014];
+
+                if (!trackingMap) {
+                    trackingMap = L.map('trackingMap').setView(dest, 14);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap'
+                    }).addTo(trackingMap);
+                } else {
+                    trackingMap.invalidateSize();
+                }
+
+                if (customerTrackMarker) trackingMap.removeLayer(customerTrackMarker);
+                if (riderMarker) trackingMap.removeLayer(riderMarker);
+                if (routeLine) trackingMap.removeLayer(routeLine);
+
+                customerTrackMarker = L.marker(dest).addTo(trackingMap).bindPopup('🏠 Your Delivery Location').openPopup();
+
+                const scooterIcon = L.divIcon({
+                    html: `<div class="relative flex items-center justify-center w-9 h-9">
+                            <span class="rider-pulse absolute inset-0 rounded-full bg-emerald-500"></span>
+                            <span class="relative w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg border-2 border-white text-sm">🛵</span>
+                           </div>`,
+                    className: '',
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                riderMarker = L.marker(shop, { icon: scooterIcon }).addTo(trackingMap).bindPopup('🛵 Chaat Street Express Rider');
+                routeLine = L.polyline([shop, dest], { color: '#059669', weight: 4, dashArray: '8, 8' }).addTo(trackingMap);
+                trackingMap.fitBounds([shop, dest], { padding: [40, 40] });
+
+                startSimulatedDelivery(shop, dest);
+            }, 150);
+        }
+
+        function renderTrackingStages() {
+            const grid = document.getElementById('trackingStagesGrid');
+            grid.innerHTML = TRACKING_STAGES.map((st, idx) => {
+                const done = idx <= deliveryStage;
+                const current = idx === deliveryStage;
+                return `
+                    <div class="p-3 rounded-2xl border transition-all ${done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 opacity-60'}">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 rounded-full ${done ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-600'} flex items-center justify-center text-xs ${current ? 'ring-4 ring-emerald-200' : ''}">
+                                <i class="fa-solid ${st.icon}"></i>
+                            </span>
+                            <span class="text-xs font-extrabold text-slate-900">${st.title}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 pl-8">${st.sub}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const headlines = [
+                'Order received! Kitchen is preparing your fresh ragda...',
+                'Packing crisp puris separately & sealing chilled paani...',
+                'Rider is zooming towards your GPS location!',
+                'Delivered at your doorstep! Enjoy your Paani Puri! 🎉'
+            ];
+            document.getElementById('trackStatusHeadline').textContent = headlines[deliveryStage];
+        }
+
+        function startSimulatedDelivery(shop, dest) {
+            if (deliveryTimer) clearInterval(deliveryTimer);
+            let progress = 0;
+
+            deliveryTimer = setInterval(() => {
+                progress += 0.05;
+                if (progress >= 0.3 && deliveryStage < 1) {
+                    deliveryStage = 1;
+                    renderTrackingStages();
+                }
+                if (progress >= 0.55 && deliveryStage < 2) {
+                    deliveryStage = 2;
+                    renderTrackingStages();
+                }
+                if (progress >= 1) {
+                    progress = 1;
+                    deliveryStage = 3;
+                    renderTrackingStages();
+                    document.getElementById('trackEtaText').textContent = 'Arrived at your doorstep! (0.0 km)';
+                    clearInterval(deliveryTimer);
+                } else {
+                    const minsLeft = Math.max(1, Math.round((1 - progress) * 16));
+                    const kmLeft = ((1 - progress) * 2.4).toFixed(1);
+                    document.getElementById('trackEtaText').textContent = `Estimated Arrival: ${minsLeft} mins (${kmLeft} km away)`;
+                }
+
+                if (riderMarker && routeLine) {
+                    const curLat = shop[0] + (dest[0] - shop[0]) * progress;
+                    const curLng = shop[1] + (dest[1] - shop[1]) * progress;
+                    riderMarker.setLatLng([curLat, curLng]);
+                    routeLine.setLatLngs([[curLat, curLng], dest]);
+                }
+            }, 2500);
+        }
+
+        function advanceDeliveryStage() {
+            if (deliveryStage < 3) {
+                deliveryStage += 1;
+                renderTrackingStages();
+                if (deliveryStage === 3) {
+                    document.getElementById('trackEtaText').textContent = 'Arrived at your doorstep! (0.0 km)';
+                }
+            }
+        }
+
+        function toggleCustomerLiveGps() {
+            const btn = document.getElementById('toggleLiveGpsBtn');
+            if (liveGpsWatchId !== null) {
+                navigator.geolocation.clearWatch(liveGpsWatchId);
+                liveGpsWatchId = null;
+                btn.innerHTML = '<i class="fa-solid fa-satellite-dish mr-1"></i>Track My Live GPS: OFF';
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                showToast('Live customer GPS tracking paused.');
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                showToast('Live GPS not supported on this browser.');
+                return;
+            }
+
+            btn.innerHTML = '<i class="fa-solid fa-satellite-dish fa-spin mr-1"></i>Track My Live GPS: ON';
+            btn.classList.add('bg-emerald-600', 'text-white');
+            showToast('Updating your live GPS pin continuously!');
+
+            liveGpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const newCoords = [pos.coords.latitude, pos.coords.longitude];
+                    if (customerTrackMarker && trackingMap) {
+                        customerTrackMarker.setLatLng(newCoords);
+                        trackingMap.panTo(newCoords);
+                    }
+                },
+                () => {
+                    showToast('Unable to stream live GPS movement.');
+                },
+                { enableHighAccuracy: true }
+            );
+        }
+
+        function copyOrderSummary() {
+            if (!activeOrder) return;
+            copyTextToClipboard(activeOrder.whatsappText, 'Complete order summary copied!');
+        }
+
+        // ==========================================
+        // 14. CLIPBOARD & TOAST UTILITIES
+        // ==========================================
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Could not copy text automatically.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-2');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-2');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
